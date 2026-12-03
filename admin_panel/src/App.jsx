@@ -20,6 +20,7 @@ import StaffNonTeaching from './pages/StaffNonTeaching';
 import ManageChatbot from './pages/ManageChatbot';
 import ManageNotices from './pages/ManageNotices';
 import ManageStipends from './pages/ManageStipends';
+import Affiliation from './pages/Affiliation';
 
 function App() {
   // Check if token exists in localStorage
@@ -50,6 +51,7 @@ function App() {
                 <Route path="department" element={<Department />} />
                 <Route path="staff/teaching" element={<Department />} />
                 <Route path="staff/non-teaching" element={<StaffNonTeaching />} />
+                <Route path="about/affiliation" element={<Affiliation />} />
                 
                 {/* Catch-all for all other admin routes (Placeholder) */}
                 <Route path="*" element={<Placeholder title="Module Under Construction" />} />

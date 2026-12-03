@@ -8,7 +8,8 @@ const siteContentSchema = new mongoose.Schema({
   popupTitle: { type: String, default: 'Admission Notice' },
   popupDescription: { type: String, default: 'Welcome to our college.' },
   popupLinkText: { type: String, default: 'View Guidelines' },
-  popupLinkUrl: { type: String, default: '/academics' }
+  popupLinkUrl: { type: String, default: '/academics' },
+  totalVisits: { type: Number, default: 0 }
 }, { timestamps: true });
 
 module.exports = mongoose.model('SiteContent', siteContentSchema);

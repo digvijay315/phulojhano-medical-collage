@@ -28,6 +28,7 @@ app.use('/api/staff', require('./routes/staffRoutes'));
 app.use('/api/chatbot', require('./routes/chatbotRoutes'));
 app.use('/api/notices', require('./routes/noticeRoutes'));
 app.use('/api/content', require('./routes/contentRoutes'));
+app.use('/api/dashboard', require('./routes/dashboardRoutes'));
 
 app.get('/', (req, res) => {
   res.send('Phulo Jhano Medical College API is running...');

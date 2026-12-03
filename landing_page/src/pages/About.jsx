@@ -1,4 +1,8 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import PageHeader from "../components/PageHeader";
+import api from "../api";
 
 const departments = [
   "Anatomy",
@@ -21,6 +25,31 @@ const departments = [
 ];
 
 export default function About() {
+  const { hash } = useLocation();
+
+  const {
+    data: affiliationDocs = [],
+    isLoading: isLoadingAffiliation,
+    isError: isErrorAffiliation,
+  } = useQuery({
+    queryKey: ["documents", "affiliation"],
+    queryFn: async () => {
+      const res = await api.get("/documents?category=affiliation&limit=100");
+      return res.data?.items || [];
+    },
+  });
+
+  useEffect(() => {
+    if (hash === "#affiliation") {
+      const el = document.getElementById("affiliation");
+      if (el) {
+        setTimeout(() => {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 100);
+      }
+    }
+  }, [hash]);
+
   return (
     <>
       <PageHeader
@@ -88,7 +117,7 @@ export default function About() {
         </div>
       </section>
 
-      <section id="affiliation" className="mx-auto max-w-7xl px-4 py-14">
+      <section id="affiliation" className="mx-auto max-w-7xl px-4 py-14 scroll-mt-28">
         <h2 className="font-serif text-2xl font-semibold">
           Affiliation &amp; Recognition
         </h2>
@@ -102,10 +131,91 @@ export default function About() {
           href="https://dumcdd.nmcindia.ac.in/"
           target="_blank"
           rel="noreferrer"
-          className="mt-6 inline-block rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
+          className="mt-6 inline-block rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
         >
           NMC Biometric Attendance Portal
         </a>
+
+        <div className="mt-10">
+          <h3 className="font-serif text-xl font-semibold text-foreground">
+            Affiliation Documents
+          </h3>
+
+          {isLoadingAffiliation && (
+            <p className="mt-4 text-sm text-muted-foreground">
+              Loading affiliation documents...
+            </p>
+          )}
+          {isErrorAffiliation && (
+            <p className="mt-4 text-sm text-destructive">
+              Error loading affiliation documents.
+            </p>
+          )}
+          {!isLoadingAffiliation && !isErrorAffiliation && affiliationDocs.length === 0 && (
+            <p className="mt-4 text-sm text-muted-foreground">
+              No affiliation documents uploaded yet.
+            </p>
+          )}
+
+          {!isLoadingAffiliation && affiliationDocs.length > 0 && (
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2">
+              {affiliationDocs.map((doc) => (
+                <li
+                  key={doc._id}
+                  className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 shadow-xs transition-all hover:border-accent hover:shadow-md"
+                >
+                  <div className="flex items-start gap-3 min-w-0">
+                    <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-base">
+                      📄
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-card-foreground flex items-center gap-2 flex-wrap">
+                        <span className="break-words">Year: {doc.title}</span>
+                        {doc.isNewFlash && (
+                          <span className="px-2 py-0.5 bg-red-100 text-red-600 text-[10px] font-bold rounded-full animate-pulse">
+                            NEW
+                          </span>
+                        )}
+                      </p>
+                      {doc.affiliatedBy && (
+                        <p className="mt-1 text-xs font-medium text-accent-foreground">
+                          Affiliation By: {doc.affiliatedBy}
+                        </p>
+                      )}
+                      {doc.createdAt && (
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          Published: {new Date(doc.createdAt).toLocaleDateString()}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <a
+                    href={doc.pdfUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    download
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-xs transition-colors hover:bg-primary/90"
+                  >
+                    <svg
+                      className="h-3.5 w-3.5"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"
+                      />
+                    </svg>
+                    Download
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </section>
     </>
   );

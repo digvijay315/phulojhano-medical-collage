@@ -3,8 +3,14 @@ const cloudinary = require('cloudinary').v2;
 
 const createDocument = async (req, res) => {
   try {
-    const { title, pdfUrl, category, isNewFlash } = req.body;
-    const newDoc = new Document({ title, pdfUrl, category, isNewFlash: isNewFlash === true || isNewFlash === 'true' });
+    const { title, affiliatedBy, pdfUrl, category, isNewFlash } = req.body;
+    const newDoc = new Document({
+      title,
+      affiliatedBy: affiliatedBy || '',
+      pdfUrl,
+      category,
+      isNewFlash: isNewFlash === true || isNewFlash === 'true'
+    });
     await newDoc.save();
     res.status(201).json({ success: true, item: newDoc });
   } catch (error) {
@@ -41,8 +47,9 @@ const getDocuments = async (req, res) => {
 const updateDocument = async (req, res) => {
   try {
     const { id } = req.params;
-    const { title, pdfUrl, isNewFlash } = req.body;
+    const { title, affiliatedBy, pdfUrl, isNewFlash } = req.body;
     const updateData = { title };
+    if (affiliatedBy !== undefined) updateData.affiliatedBy = affiliatedBy;
     if (pdfUrl) updateData.pdfUrl = pdfUrl;
     if (isNewFlash !== undefined) updateData.isNewFlash = isNewFlash === true || isNewFlash === 'true';
 
